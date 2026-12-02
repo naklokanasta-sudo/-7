@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Мультимедійний плеєр MyWave: відео-плейлист, теми оформлення">
+  <title>MyWave — мультимедійний плеєр</title>
+  <style>
+   
+    :root {
+      --bg1: #0b0b1e; --bg2: #1a0b2e;
+      --c1: #00f5ff;  --c2: #ff2bd6;
+      --text: #f2f2ff; --muted: #a9a9d0;
+      --card: rgba(255, 255, 255, 0.07);
+      --border: rgba(255, 255, 255, 0.18);
+    }
+    body[data-theme="sunset"] { --bg1:#2b0a1a; --bg2:#3a1204; --c1:#ffb347; --c2:#ff3d6e; }
+    body[data-theme="ocean"]  { --bg1:#04122b; --bg2:#032a2e; --c1:#4df0c0; --c2:#4d8dff; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      background: linear-gradient(-45deg, var(--bg1), var(--bg2), var(--bg1), var(--bg2));
+      background-size: 400% 400%;
+      animation: bgmove 18s ease infinite;
+    }
+    @keyframes bgmove {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    a { color: var(--c1); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 16px 28px;
+      background: var(--card); border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      position: sticky; top: 0; z-index: 10;
+    }
+    .logo {
+      font-size: 1.6rem; font-weight: 800; letter-spacing: 2px;
+      background: linear-gradient(90deg, var(--c1), var(--c2));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    nav ul { list-style: none; display: flex; gap: 18px; flex-wrap: wrap; }
+    nav a { padding: 6px 10px; border-radius: 8px; }
+    nav a:hover { background: var(--card); text-decoration: none; }
+
+    .theme-box { display: flex; align-items: center; gap: 8px; font-size: .9rem; }
+
+   
+    main {
+      max-width: 1250px; margin: 24px auto; padding: 0 20px;
+      display: grid; grid-template-columns: 2fr 1fr; gap: 22px;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 20px; backdrop-filter: blur(14px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, .35);
+    }
+    .card h2 { margin-bottom: 14px; font-size: 1.2rem; color: var(--c1); }
+    .wide { grid-column: 1 / -1; }
+
+        .video-wrap { aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden;
+      box-shadow: 0 0 25px var(--c2); border: 2px solid var(--c2); }
+    .video-wrap iframe { width: 100%; height: 100%; border: 0; display: block; }
+
+    .now { margin: 14px 0 10px; }
+    .now h3 { font-size: 1.15rem; }
+    .now p { color: var(--muted); font-size: .9rem; }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    button, select, input[type="text"], input[type="url"] {
+      font: inherit; color: var(--text);
+      background: rgba(255, 255, 255, .1); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 14px;
+    }
+    select option { color: #000; }
+    button { cursor: pointer; transition: transform .15s, box-shadow .15s, background .15s; }
+    button:hover { transform: translateY(-2px); box-shadow: 0 0 14px var(--c1); background: rgba(255, 255, 255, .18); }
+    button.primary { background: linear-gradient(90deg, var(--c1), var(--c2)); color: #000; font-weight: 700; border: 0; }
+
+    
+    .filter { display: flex; gap: 8px; margin-bottom: 12px; align-items: center; }
+    #playlist { list-style: none; max-height: 380px; overflow-y: auto; }
+    #playlist li {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 10px 12px; margin-bottom: 6px; border-radius: 10px; cursor: pointer;
+      border: 1px solid transparent; transition: background .2s;
+    }
+    #playlist li:hover { background: rgba(255, 255, 255, .1); }
+    #playlist li.active { border-color: var(--c1); background: rgba(255, 255, 255, .12); box-shadow: 0 0 12px var(--c1); }
+    #playlist .t { font-weight: 600; }
+    #playlist .a { font-size: .82rem; color: var(--muted); }
+    .tag { font-size: .7rem; padding: 2px 8px; border-radius: 20px; background: var(--c2); color: #000; white-space: nowrap; }
+    .del { padding: 2px 8px; font-size: .8rem; }
+    .empty { color: var(--muted); padding: 10px; }
+
+    
+    
+    form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; align-items: end; }
+    label { display: flex; flex-direction: column; gap: 5px; font-size: .88rem; color: var(--muted); }
+    fieldset { border: 1px solid var(--border); border-radius: 12px; padding: 12px; grid-column: 1 / -1; }
+    legend { padding: 0 8px; color: var(--c1); }
+    .msg { grid-column: 1 / -1; min-height: 1.2em; font-size: .9rem; }
+    .msg.err { color: #ff6b81; }
+    .msg.ok { color: #5dffa0; }
+
+    kbd { background: rgba(255, 255, 255, .15); border: 1px solid var(--border); border-radius: 5px; padding: 1px 7px; }
+
+    details { margin-top: 10px; }
+    summary { cursor: pointer; color: var(--c1); }
+
+    footer { text-align: center; color: var(--muted); padding: 26px 10px; font-size: .88rem; }
+
+   
+    @media (max-width: 860px) {
+      main { grid-template-columns: 1fr; }
+      header { justify-content: center; }
+    }
+  </style>
+</head>
+<body data-theme="neon">
+
+  <header>
+    <div class="logo">MyWAVE</div>
+    <nav aria-label="Головне меню">
+      <ul>
+        <li><a href="#video">Відео</a></li>
+        <li><a href="#add">Додати трек</a></li>
+      </ul>
+    </nav>
+    <div class="theme-box">
+      <label for="theme" style="flex-direction:row; align-items:center;">Тема:
+        <select id="theme">
+          <option value="neon">Неон</option>
+          <option value="sunset">Захід сонця</option>
+          <option value="ocean">Океан</option>
+        </select>
+      </label>
+    </div>
+  </header>
+
+  <main>
+
+    
+    <section class="card" id="video">
+      <h2>🎬 Відеоплеєр</h2>
+      <div class="video-wrap">
+        <iframe id="player" title="Відеоплеєр YouTube"
+                src="" allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen"
+                referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      </div>
+      <div class="now">
+        <h3 id="nowTitle">—</h3>
+        <p id="nowMeta">—</p>
+      </div>
+      <div class="controls">
+        <button id="prev" type="button">⏮ Назад</button>
+        <button id="next" type="button">Далі ⏭</button>
+        <button id="shuffle" type="button">🔀 Випадковий</button>
+        <a id="ytLink" href="#" target="_blank" rel="noopener"><button type="button">↗ Відкрити на YouTube</button></a>
+      </div>
+      <details>
+        <summary>Відео не відображається?</summary>
+        <p class="empty">Якщо сторінка відкрита як файл, YouTube може не показати відео. Натисніть «Відкрити на YouTube»
+          або запустіть сторінку через локальний сервер. Деякі відео забороняють вбудовування — замініть їх у плейлисті.</p>
+      </details>
+    </section>
+
+    
+    <aside class="card" aria-label="Плейлист">
+      <h2>📃 Плейлист</h2>
+      <div class="filter">
+        <label for="genreFilter" style="flex-direction:row; align-items:center;">Жанр:
+          <select id="genreFilter"><option value="all">Усі</option></select>
+        </label>
+        <span id="counter" class="time"></span>
+      </div>
+      <ul id="playlist"></ul>
+    </aside>
+
+    
+    
+    <section class="card wide" id="add">
+      <h2>➕ Додати свій трек у відеоплейлист</h2>
+      <form id="addForm" novalidate>
+        <label for="fTitle">Назва
+          <input type="text" id="fTitle" placeholder="Напр.: Моя улюблена пісня" required minlength="2" maxlength="60">
+        </label>
+        <label for="fArtist">Виконавець
+          <input type="text" id="fArtist" placeholder="Напр.: Імʼя виконавця" required maxlength="40">
+        </label>
+        <label for="fUrl">Посилання на YouTube
+          <input type="url" id="fUrl" placeholder="https://www.youtube.com/watch?v=..." required>
+        </label>
+        <label for="fGenre">Жанр
+          <select id="fGenre">
+            <option>Pop</option><option>Rock</option><option>Lo-fi</option>
+            <option>Electronic</option><option>Classical</option><option>Інше</option>
+          </select>
+        </label>
+        <fieldset>
+          <legend>Настрій треку</legend>
+          <label style="flex-direction:row; gap:16px; flex-wrap:wrap;">
+            <span><input type="radio" name="mood" value="Енергійний" checked> Енергійний</span>
+            <span><input type="radio" name="mood" value="Спокійний"> Спокійний</span>
+            <span><input type="radio" name="mood" value="Сумний"> Сумний</span>
+          </label>
+        </fieldset>
+        <button type="submit" class="primary">Додати</button>
+        <button type="button" id="resetBtn">Скинути плейлист</button>
+        <p class="msg" id="formMsg" role="status"></p>
+      </form>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>Гарячі клавіші: <kbd>N</kbd> — наступне відео, <kbd>P</kbd> — попереднє, <kbd>T</kbd> — змінити тему</p>
+    <p>MyWave © 2026 · Лабораторна робота №7 · Виконав(ла): <strong>Прізвище Імʼя, група</strong></p>
+  </footer>
+
+  <script>
+    "use strict";
+
+   
+    const DEFAULT_TRACKS = [
+      { title: "Tarantino", artist: "LISA", genre: "К-Pop",  mood: "Енергійний", url: "https://youtu.be/-5ZXrO_lYSA?si=TBFVU1ovCMQ08XWi" },
+      { title: "i like the way you kiss me", artist: "Artemas", genre: "Дарквейв", mood: "Спокійний",  url: "https://youtu.be/evJ6gX1lp2o?si=1KIQcrIhLfo1YEmg" },
+      { title: "Zombie", artist: "The Cranberries", genre: "Альтернативний рок",  mood: "Сумний",     url: "https://youtu.be/BxrLVldZtmg?si=rQSZYAMYc1sb40Ud" }
+    ];
+
+   
+    const $ = (id) => document.getElementById(id);
+
+    function fmt(sec) {
+      if (!isFinite(sec)) return "0:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60).toString().padStart(2, "0");
+      return m + ":" + s;
+    }
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+    function extractId(url) {
+      const m = url.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);
+      return m ? m[1] : null;
+    }
+
+
+    let tracks = DEFAULT_TRACKS.map((t) => ({ ...t, id: extractId(t.url) }));
+    let current = 0;           // індекс у масиві tracks
+    let genreFilter = "all";
+
+    const iframe = $("player");
+
+    function visibleIndexes() {
+      return tracks.map((t, i) => i).filter((i) => genreFilter === "all" || tracks[i].genre === genreFilter);
+    }
+
+    function coverHtml(t) {
+      const link = "https://www.youtube.com/watch?v=" + t.id;
+      const img = "https://img.youtube.com/vi/" + t.id + "/hqdefault.jpg";
+      return '<body style="margin:0;background:#000">' +
+        '<a href="' + link + '" target="_blank" rel="noopener" style="display:flex;height:100vh;align-items:center;justify-content:center;' +
+        'background:url(' + img + ') center/cover;text-decoration:none;font-family:Arial,sans-serif;color:#fff">' +
+        '<span style="background:rgba(0,0,0,.65);padding:14px 22px;border-radius:30px;font-size:18px">▶ Дивитися на YouTube</span></a></body>';
+    }
+
+    function playTrack(index, autoplay = true) {
+      if (!tracks[index]) return;
+      current = index;
+      const t = tracks[index];
+      if (!t.id) { $("nowTitle").textContent = t.title + " — неправильне посилання"; renderPlaylist(); return; }
+      if (location.protocol === "file:") {
+        // Сторінка відкрита як файл: YouTube забороняє показ плеєра (помилка 153).
+        // Показуємо обкладинку відео; клік відкриває відео на YouTube.
+        iframe.removeAttribute("src");
+        iframe.srcdoc = coverHtml(t);
+      } else {
+        iframe.removeAttribute("srcdoc");
+        iframe.src = "https://www.youtube.com/embed/" + t.id + "?rel=0" + (autoplay ? "&autoplay=1" : "");
+      }
+      $("nowTitle").textContent = t.title;
+      $("nowMeta").textContent = t.artist + " · " + t.genre + " · " + (t.mood || "—");
+      $("ytLink").href = "https://www.youtube.com/watch?v=" + t.id;
+      renderPlaylist();
+    }
+
+    function step(delta) {
+      const list = visibleIndexes();
+      if (!list.length) return;
+      const pos = list.indexOf(current);
+      const next = list[(pos + delta + list.length) % list.length];
+      playTrack(next);
+    }
+
+    function renderPlaylist() {
+      const ul = $("playlist");
+      ul.innerHTML = "";
+      const list = visibleIndexes();
+      $("counter").textContent = list.length + " з " + tracks.length;
+      if (!list.length) {
+        ul.innerHTML = '<li class="empty">Немає треків у цьому жанрі</li>';
+        return;
+      }
+      list.forEach((i) => {
+        const t = tracks[i];
+        const li = document.createElement("li");
+        if (i === current) li.classList.add("active");
+        li.innerHTML =
+          '<div><div class="t">' + escapeHtml(t.title) + '</div><div class="a">' + escapeHtml(t.artist) + "</div></div>" +
+          '<div style="display:flex;gap:6px;align-items:center;"><span class="tag">' + escapeHtml(t.genre) + "</span>" +
+          '<button class="del" type="button" title="Видалити" aria-label="Видалити трек">✕</button></div>';
+        li.addEventListener("click", () => playTrack(i));
+        li.querySelector(".del").addEventListener("click", (e) => {
+          e.stopPropagation();
+          removeTrack(i);
+        });
+        ul.appendChild(li);
+      });
+    }
+
+    function renderGenres() {
+      const select = $("genreFilter");
+      const genres = [...new Set(tracks.map((t) => t.genre))];
+      select.innerHTML = '<option value="all">Усі</option>' +
+        genres.map((g) => '<option value="' + escapeHtml(g) + '">' + escapeHtml(g) + "</option>").join("");
+      if (genres.includes(genreFilter)) select.value = genreFilter; else genreFilter = "all";
+    }
+
+    function refreshAll() {
+      renderGenres();
+      renderPlaylist();
+    }
+
+    function removeTrack(i) {
+      if (tracks.length === 1) { alert("Не можна видалити останній трек."); return; }
+      tracks.splice(i, 1);
+      if (current >= tracks.length) current = 0;
+      refreshAll();
+      playTrack(current, false);
+    }
+
+    $("prev").addEventListener("click", () => step(-1));
+    $("next").addEventListener("click", () => step(1));
+    $("shuffle").addEventListener("click", () => {
+      const list = visibleIndexes();
+      if (!list.length) return;
+      playTrack(list[Math.floor(Math.random() * list.length)]);
+    });
+    $("genreFilter").addEventListener("change", (e) => { genreFilter = e.target.value; renderPlaylist(); });
+
+    
+    const form = $("addForm");
+    const msg = $("formMsg");
+
+    function showMsg(text, ok) {
+      msg.textContent = text;
+      msg.className = "msg " + (ok ? "ok" : "err");
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = $("fTitle").value.trim();
+      const artist = $("fArtist").value.trim();
+      const url = $("fUrl").value.trim();
+      const genre = $("fGenre").value;
+      const mood = form.elements["mood"].value;
+
+      if (title.length < 2) return showMsg("Назва має містити щонайменше 2 символи.", false);
+      if (!artist) return showMsg("Вкажіть виконавця.", false);
+      const id = extractId(url);
+      if (!id) return showMsg("Не вдалося розпізнати посилання YouTube.", false);
+      if (tracks.some((t) => t.id === id)) return showMsg("Цей трек уже є в плейлисті.", false);
+
+      tracks.push({ title, artist, genre, mood, id });
+      refreshAll();
+      form.reset();
+      showMsg("Трек «" + title + "» додано!", true);
+      playTrack(tracks.length - 1);
+    });
+
+    $("resetBtn").addEventListener("click", () => {
+      if (!confirm("Повернути початковий плейлист?")) return;
+      tracks = DEFAULT_TRACKS.map((t) => ({ ...t, id: extractId(t.url) }));
+      current = 0; genreFilter = "all";
+      refreshAll();
+      playTrack(0, false);
+      showMsg("Плейлист скинуто.", true);
+    });
+
+  
+    
+    const themes = ["neon", "sunset", "ocean"];
+    function setTheme(name) {
+      document.body.dataset.theme = name;
+      $("theme").value = name;
+    }
+    $("theme").addEventListener("change", (e) => setTheme(e.target.value));
+
+    
+    document.addEventListener("keydown", (e) => {
+      const tag = (e.target.tagName || "").toLowerCase();
+      if (tag === "input" || tag === "select" || tag === "textarea") return;
+      switch (e.key.toLowerCase()) {
+        case "n": step(1); break;
+        case "p": step(-1); break;
+        case "t": setTheme(themes[(themes.indexOf(document.body.dataset.theme) + 1) % themes.length]); break;
+      }
+    });
+
+   
+    setTheme("neon");
+
+    refreshAll();
+    playTrack(0, false);   
+  </script>
+</body>
+</html>
